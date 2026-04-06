@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Topic {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  category    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  nodes       Node[]
+}
+
+model Node {
+  id               String   @id @default(uuid())
+  topicId          String
+  topic            Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  parentId         String?
+  parent           Node?    @relation("NodeHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children         Node[]   @relation("NodeHierarchy")
+  
+  title            String
+  definition       String?
+  realWorldExample String?
+  keyFormulas      String?
+  prosCons         String?
+  useCases         String?
+  
+  // Legacy fields
+  shortNotes       String?
+  detailedNotes    String?
+  
+  tags             String?
+  importance       String   @default("normal")
+  order            Int      @default(0)
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  questions        InterviewQuestion[]
+  flashcards       Flashcard[]
+  codeExamples     CodeExample[]
+}
+
+model InterviewQuestion {
+  id        String   @id @default(uuid())
+  nodeId    String
+  node      Node     @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  question  String
+  answer    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Flashcard {
+  id        String   @id @default(uuid())
+  nodeId    String
+  node      Node     @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  front     String
+  back      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CodeExample {
+  id        String   @id @default(uuid())
+  nodeId    String
+  node      Node     @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  language  String   @default("python")
+  code      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

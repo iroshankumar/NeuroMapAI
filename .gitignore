@@ -23,6 +23,11 @@
 # misc
 .DS_Store
 *.pem
+dev.db
+*.db
+*.sqlite
+*.sqlite-journal
+*.log
 
 # debug
 npm-debug.log*
@@ -39,3 +44,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma
